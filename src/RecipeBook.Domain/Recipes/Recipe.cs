@@ -1,0 +1,62 @@
+﻿using RecipeBook.Domain.Common;
+
+namespace RecipeBook.Domain.Recipes;
+
+public class Recipe : Entity
+{
+    public const int TitleMaxLength = 200;
+    public const int DescriptionMaxLength = 2000;
+    public const int MaxServings = 100;
+    public const int MaxMinutes = 7 * 24 * 60;
+
+    private readonly List<Ingredient> _ingredients = [];
+    private readonly List<RecipeStep> _steps = [];
+    private readonly List<string> _tags = [];
+
+    private Recipe() { }
+
+    public string Title { get; private set; } = null!;
+    public string? Description { get; private set; }
+    public int? Servings { get; private set; }
+    public int? PrepTimeMinutes { get; private set; }
+    public int? CookTimeMinutes { get; private set; }
+    public DateTimeOffset CreatedAt { get; private set; }
+    public DateTimeOffset UpdatedAt { get; private set; }
+
+    public IReadOnlyList<Ingredient> Ingredients => _ingredients;
+    public IReadOnlyList<RecipeStep> Steps => _steps;
+    public IReadOnlyList<string> Tags => _tags;
+
+    public static Recipe Create(
+        string title, string? description, int servings,
+        int? prepTimeMinutes, int? cookTimeMinutes, DateTimeOffset now
+    )
+    {
+        var recipe = new Recipe { CreatedAt = now };
+        recipe.UpdateDetails(title, description, servings, prepTimeMinutes, cookTimeMinutes, now);
+        return recipe;
+    }
+
+    public void UpdateDetails(
+        string title, string? description, int servings,
+        int? prepTimeMinutes, int? cookTimeMinutes, DateTimeOffset now
+    )
+    {
+        Title = Guard.RequiredText(title, TitleMaxLength, nameof(Title));
+        Description = Guard.OptionalText(description, DescriptionMaxLength, nameof(Description));
+        Servings = Guard.InRange(servings, 1, MaxServings, nameof(Servings));
+        PrepTimeMinutes = Guard.InRange(prepTimeMinutes, 1, MaxMinutes, nameof(PrepTimeMinutes));
+        CookTimeMinutes = Guard.InRange(cookTimeMinutes, 1, MaxMinutes, nameof(CookTimeMinutes));
+        UpdatedAt = now;
+    }
+
+    public void SetIngredients(IEnumerable<Ingredient> ingredients)
+    {
+        _ingredients.Clear();
+        var position = 1;
+        foreach (var ingredient in ingredients)
+        {
+            _ingredients.Add(ingredient);
+        }
+    }
+}
