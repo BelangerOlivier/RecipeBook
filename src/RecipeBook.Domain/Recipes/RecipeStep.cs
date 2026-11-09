@@ -1,12 +1,22 @@
-﻿namespace RecipeBook.Domain.Recipes;
+﻿using RecipeBook.Domain.Common;
 
-public class RecipeStep
+namespace RecipeBook.Domain.Recipes;
+
+public sealed class RecipeStep
 {
-    public Guid Id { get; set; }
+    public const int InstructionMaxLength = 2000;
 
-    public Guid RecipeId { get; set; }
+    private RecipeStep() { }
 
-    public int StepNumber { get; set; }
+    public string Instruction { get; private set; } = null!;
+    public int Position { get; private set; }
 
-    public string Description { get; set; } = string.Empty;
+    internal static RecipeStep Create(string instruction, int position)
+    {
+        return new RecipeStep
+        {
+            Instruction = Guard.RequiredText(instruction, InstructionMaxLength, nameof(Instruction)),
+            Position = position
+        };
+    }
 }

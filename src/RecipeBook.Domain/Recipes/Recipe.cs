@@ -2,7 +2,7 @@
 
 namespace RecipeBook.Domain.Recipes;
 
-public class Recipe : Entity
+public sealed class Recipe : Entity
 {
     public const int TitleMaxLength = 200;
     public const int DescriptionMaxLength = 2000;
@@ -56,7 +56,18 @@ public class Recipe : Entity
         var position = 1;
         foreach (var ingredient in ingredients)
         {
+            ingredient.Position = position++;
             _ingredients.Add(ingredient);
+        }
+    }
+
+    public void SetSteps(IEnumerable<string> instructions)
+    {
+        _steps.Clear();
+        var position = 1;
+        foreach (var instruction in instructions)
+        {
+            _steps.Add(RecipeStep.Create(instruction, position++));
         }
     }
 }
