@@ -23,7 +23,7 @@ public static class CreateRecipe
     public sealed record Request(
         [Required, StringLength(Recipe.TitleMaxLength)] string Title,
         [StringLength(Recipe.DescriptionMaxLength)] string? Description,
-        [Range(1, Recipe.MaxServings)] int Servings,
+        [Range(0, Recipe.MaxServings)] int Servings,
         [Range(0, Recipe.MaxMinutes)] int? PrepTimeMinutes,
         [Range(0, Recipe.MaxMinutes)] int? CookTimeMinutes,
         [Required] IReadOnlyList<IngredientInput> Ingredients,

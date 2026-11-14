@@ -44,9 +44,9 @@ public sealed class Recipe : Entity
     {
         Title = Guard.RequiredText(title, TitleMaxLength, nameof(Title));
         Description = Guard.OptionalText(description, DescriptionMaxLength, nameof(Description));
-        Servings = Guard.InRange(servings, 1, MaxServings, nameof(Servings));
-        PrepTimeMinutes = Guard.InRange(prepTimeMinutes, 1, MaxMinutes, nameof(PrepTimeMinutes));
-        CookTimeMinutes = Guard.InRange(cookTimeMinutes, 1, MaxMinutes, nameof(CookTimeMinutes));
+        Servings = Guard.InRange(servings, 0, MaxServings, nameof(Servings));
+        PrepTimeMinutes = Guard.InRange(prepTimeMinutes, 0, MaxMinutes, nameof(PrepTimeMinutes));
+        CookTimeMinutes = Guard.InRange(cookTimeMinutes, 0, MaxMinutes, nameof(CookTimeMinutes));
         UpdatedAt = now;
     }
 
