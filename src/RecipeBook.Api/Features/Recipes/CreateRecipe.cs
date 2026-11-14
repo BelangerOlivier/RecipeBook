@@ -1,33 +1,99 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Routing;
+
+using RecipeBook.Api.Common.Endpoints;
+using RecipeBook.Api.Common.Errors;
+using RecipeBook.Api.Common.Messaging;
+using RecipeBook.Api.Infrastructure;
+using RecipeBook.Domain.Recipes;
 
 namespace RecipeBook.Api.Features.Recipes;
 
 public static class CreateRecipe
 {
-    public class Command
+    public sealed record Request(
+        [Required, StringLength(Recipe.TitleMaxLength)] string Title,
+        [StringLength(Recipe.DescriptionMaxLength)] string? Description,
+        [Range(1, Recipe.MaxServings)] int Servings,
+        [Range(0, Recipe.MaxMinutes)] int? PrepTimeMinutes,
+        [Range(0, Recipe.MaxMinutes)] int? CookTimeMinutes,
+        [Required] IReadOnlyList<IngredientInput> Ingredients,
+        [Required] IReadOnlyList<string> Steps);
+
+    public sealed record IngredientInput(
+        [Required, StringLength(Ingredient.NameMaxLength)] string Name,
+        [Range(0.001, 1_000_000)] decimal? Quantity,
+        [StringLength(Ingredient.UnitMaxLength)] string? Unit);
+
+    public sealed record Response(Guid Id);
+
+    // Application command: kept separate from the HTTP shape.
+    public sealed record Command(
+        string Title,
+        string? Description,
+        int Servings,
+        int? PrepTimeMinutes,
+        int? CookTimeMinutes,
+        IReadOnlyList<IngredientInput> Ingredients,
+        IReadOnlyList<string> Steps) : ICommand<Guid>;
+
+    internal sealed class Endpoint : IEndpoint
     {
-        public string Title { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public int PreparationTimeInMinutes { get; set; }
-        public int CookingTimeInMinutes { get; set; }
-        public int Servings { get; set; }
-        public List<IngredientCommand> Ingredients { get; set; } = [];
-        public List<CookingStepCommand> Steps { get; set; } = [];
-        public List<string> Tags { get; set; } = [];
+        public void MapEndpoint(IEndpointRouteBuilder app) =>
+            app.MapPost("recipes", async Task<Results<Created<Response>, ProblemHttpResult>> (
+                    Request request,
+                    ICommandHandler<Command, Guid> handler,
+                    CancellationToken cancellationToken) =>
+            {
+                var command = new Command(
+                    request.Title,
+                    request.Description,
+                    request.Servings,
+                    request.PrepTimeMinutes,
+                    request.CookTimeMinutes,
+                    request.Ingredients,
+                    request.Steps);
+
+                var result = await handler.Handle(command, cancellationToken);
+
+                return result.IsSuccess
+                    ? TypedResults.Created($"/api/recipes/{result.Value}", new Response(result.Value))
+                    : result.Error.ToProblem();
+            })
+                .WithName(nameof(CreateRecipe))
+                .WithTags(EndpointTags.Recipes)
+                .WithSummary("Create a recipe")
+                .ProducesValidationProblem();
     }
 
-    public class IngredientCommand
+    internal sealed class Handler(AppDbContext db, TimeProvider clock) : ICommandHandler<Command, Guid>
     {
-        public string Name { get; set; } = string.Empty;
-        public string Quantity { get; set; } = string.Empty;
-        public string Unit { get; set; } = string.Empty;
-    }
+        public async Task<Result<Guid>> Handle(Command command, CancellationToken cancellationToken)
+        {
+            var recipe = Recipe.Create(
+                command.Title,
+                command.Description,
+                command.Servings,
+                command.PrepTimeMinutes,
+                command.CookTimeMinutes,
+                clock.GetUtcNow());
 
-    public class CookingStepCommand
-    {
-        public int StepNumber { get; set; }
-        public string Description { get; set; } = string.Empty;
-    }
+            recipe.SetIngredients(command.Ingredients.Select(i => Ingredient.Create(i.Name, i.Quantity, i.Unit)));
+            recipe.SetSteps(command.Steps);
 
-    internal sealed class Handler : IRequestHandler<>
+            db.Recipes.Add(recipe);
+            await db.SaveChangesAsync(cancellationToken);
+
+            return recipe.Id;
+        }
+    }
 }
