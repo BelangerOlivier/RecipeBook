@@ -64,8 +64,7 @@ Paths are under `src/RecipeBook.Api/` unless they start with another folder or a
 
 Remove each line once it is fixed.
 
-- Startup fails: `Decorate` in `FeaturesRegistrations.cs` throws when an interface has no implementation (`IQueryHandler<,>`, `ICommandHandler<>`). `TryDecorate` avoids it.
-- Startup then fails: `TimeProvider` is not registered. It needs `AddSingleton(TimeProvider.System)`.
+- Startup fails: `TimeProvider` is not registered. It needs `AddSingleton(TimeProvider.System)`.
 - `DomainException` is not mapped to a `Result`: it reaches `GlobalExceptionHandler` and returns 500, not 400.
 - No EF migrations, and no `dotnet-ef` tool in `.config/dotnet-tools.json`.
 - Tests are empty placeholders, and test projects have no reference to the projects they test.
