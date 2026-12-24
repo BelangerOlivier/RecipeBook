@@ -26,10 +26,11 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    await app.Services.MigrateDatabaseAsync();
 }
 
 app.UseHttpsRedirection();
 
 app.MapEndpoints("/api");
 
-app.Run();
+await app.RunAsync();

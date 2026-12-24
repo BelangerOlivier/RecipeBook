@@ -1,0 +1,32 @@
+# Local development only: the credentials below are not suitable for a deployment.
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: recipebook
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # -h forces TCP, which stays closed while the database is still being initialised.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "recipebook"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__RecipeBook: Host=db;Port=5432;Database=recipebook;Username=postgres;Password=postgres
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

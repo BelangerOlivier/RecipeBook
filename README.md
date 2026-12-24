@@ -44,23 +44,28 @@ tests/
 
 ## Getting started
 
-**Requirements:** [.NET 10 SDK](https://dotnet.microsoft.com/download) and a PostgreSQL instance.
+**Requirements:** [Docker](https://docs.docker.com/get-started/get-docker/) with Compose, and the [.NET 10 SDK](https://dotnet.microsoft.com/download) if you want to run the API outside Docker.
 
 ```bash
 git clone https://github.com/BelangerOlivier/RecipeBook.git
 cd RecipeBook
 
-# Point the API to your database (stored outside the repo)
-dotnet user-secrets --project src/RecipeBook.Api set "ConnectionStrings:RecipeBook" \
-  "Host=localhost;Database=recipebook;Username=postgres;Password=yourpassword"
+# PostgreSQL and the API, both in Docker: http://localhost:8080
+docker compose up --build
+```
 
+To run the API on your machine against the database in Docker:
+
+```bash
+docker compose up -d db
 dotnet run --project src/RecipeBook.Api
 ```
 
-The API listens on `http://localhost:5105` (and `https://localhost:7196` with the `https` profile).
-In development, the OpenAPI document is available at `/openapi/v1.json`.
+The API then listens on `http://localhost:5105` (and `https://localhost:7196` with the `https` profile).
 
-> Database migrations are not in the repository yet; the schema will need to be created once they are added.
+In development, database migrations are applied when the API starts, and the OpenAPI document is available at `/openapi/v1.json`.
+
+`docker compose down` stops the containers and keeps the data; add `-v` to delete the database.
 
 Run the tests:
 

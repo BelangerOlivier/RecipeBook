@@ -20,8 +20,13 @@ Recipe Book: a family recipe-sharing app.
 | One test project | `dotnet test tests/RecipeBook.Domain.Tests` |
 | Run (http://localhost:5105) | `dotnet run --project src/RecipeBook.Api` |
 | Run with https (7196) | `dotnet run --project src/RecipeBook.Api --launch-profile https` |
+| Start PostgreSQL only | `docker compose up -d db` |
+| Run API and PostgreSQL in Docker (http://localhost:8080) | `docker compose up --build` |
+| Add a migration | `dotnet ef migrations add <Name> --project src/RecipeBook.Api --output-dir Infrastructure/Migrations` |
 
-The connection string `ConnectionStrings:RecipeBook` is set in `src/RecipeBook.Api/appsettings.Development.json` (local Postgres). To override it with user secrets, run `dotnet user-secrets init --project src/RecipeBook.Api` first.
+Migrations are applied at startup in Development.
+
+The connection string `ConnectionStrings:RecipeBook` is set in `src/RecipeBook.Api/appsettings.Development.json` (PostgreSQL from `compose.yaml`). To override it with user secrets, run `dotnet user-secrets init --project src/RecipeBook.Api` first.
 
 ## Layout
 
@@ -65,5 +70,4 @@ Paths are under `src/RecipeBook.Api/` unless they start with another folder or a
 
 Remove each line once it is fixed.
 
-- No EF migrations, and the API project does not reference `Microsoft.EntityFrameworkCore.Design`, which `dotnet ef migrations` needs.
 - Tests are empty placeholders, and test projects have no reference to the projects they test.
