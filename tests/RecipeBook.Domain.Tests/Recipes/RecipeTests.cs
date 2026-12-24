@@ -40,5 +40,79 @@ public sealed class RecipeTests
         Assert.Equal(deletedAt, recipe.DeletedAt);
     }
 
+    [Fact]
+    public void UpdateDetails_replaces_the_details_and_sets_the_update_time()
+    {
+        var recipe = CreateRecipe();
+        var updatedAt = CreatedAt.AddDays(1);
+
+        recipe.UpdateDetails(" Tourtière ", " ", 8, 15, 25, updatedAt);
+
+        Assert.Equal("Tourtière", recipe.Title);
+        Assert.Null(recipe.Description);
+        Assert.Equal(8, recipe.Servings);
+        Assert.Equal(15, recipe.PrepTimeMinutes);
+        Assert.Equal(25, recipe.CookTimeMinutes);
+        Assert.Equal(CreatedAt, recipe.CreatedAt);
+        Assert.Equal(updatedAt, recipe.UpdatedAt);
+    }
+
+    [Fact]
+    public void UpdateDetails_accepts_values_at_the_limits()
+    {
+        var recipe = CreateRecipe();
+        var title = new string('a', Recipe.TitleMaxLength);
+        var description = new string('a', Recipe.DescriptionMaxLength);
+
+        recipe.UpdateDetails(title, description, Recipe.MaxServings, Recipe.MaxMinutes, 0, CreatedAt);
+
+        Assert.Equal(title, recipe.Title);
+        Assert.Equal(description, recipe.Description);
+        Assert.Equal(Recipe.MaxServings, recipe.Servings);
+        Assert.Equal(Recipe.MaxMinutes, recipe.PrepTimeMinutes);
+        Assert.Equal(0, recipe.CookTimeMinutes);
+    }
+
+    [Theory]
+    [InlineData(0, 0, 1, 0, 0)]
+    [InlineData(Recipe.TitleMaxLength + 1, 0, 1, 0, 0)]
+    [InlineData(1, Recipe.DescriptionMaxLength + 1, 1, 0, 0)]
+    [InlineData(1, 0, -1, 0, 0)]
+    [InlineData(1, 0, Recipe.MaxServings + 1, 0, 0)]
+    [InlineData(1, 0, 1, -1, 0)]
+    [InlineData(1, 0, 1, 0, Recipe.MaxMinutes + 1)]
+    public void UpdateDetails_rejects_values_outside_the_limits(
+        int titleLength, int descriptionLength, int servings, int prepTime, int cookTime)
+    {
+        var recipe = CreateRecipe();
+
+        Assert.Throws<DomainException>(() => recipe.UpdateDetails(
+            new string('a', titleLength), new string('a', descriptionLength), servings, prepTime, cookTime, CreatedAt));
+    }
+
+    [Fact]
+    public void SetIngredients_replaces_the_ingredients_and_numbers_them()
+    {
+        var recipe = CreateRecipe();
+        recipe.SetIngredients([Ingredient.Create("Flour", 1, "cup")]);
+
+        recipe.SetIngredients([Ingredient.Create("Milk", 2, "cup"), Ingredient.Create("Egg", 3, null)]);
+
+        Assert.Equal(["Milk", "Egg"], recipe.Ingredients.Select(i => i.Name));
+        Assert.Equal([1, 2], recipe.Ingredients.Select(i => i.Position));
+    }
+
+    [Fact]
+    public void SetSteps_replaces_the_steps_and_numbers_them()
+    {
+        var recipe = CreateRecipe();
+        recipe.SetSteps(["Mix."]);
+
+        recipe.SetSteps(["Whisk.", "Cook."]);
+
+        Assert.Equal(["Whisk.", "Cook."], recipe.Steps.Select(s => s.Instruction));
+        Assert.Equal([1, 2], recipe.Steps.Select(s => s.Position));
+    }
+
     private static Recipe CreateRecipe() => Recipe.Create("Pâté chinois", null, 6, null, null, CreatedAt);
 }
