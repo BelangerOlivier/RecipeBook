@@ -14,6 +14,7 @@ Recipe Book: a family recipe-sharing app.
 
 | Task | Command |
 |---|---|
+| Restore local tools (`dotnet-ef`) | `dotnet tool restore` |
 | Build | `dotnet build` |
 | Test | `dotnet test` |
 | One test project | `dotnet test tests/RecipeBook.Domain.Tests` |
@@ -64,5 +65,5 @@ Paths are under `src/RecipeBook.Api/` unless they start with another folder or a
 
 Remove each line once it is fixed.
 
-- No EF migrations, and no `dotnet-ef` tool in `.config/dotnet-tools.json`.
+- No EF migrations, and the API project does not reference `Microsoft.EntityFrameworkCore.Design`, which `dotnet ef migrations` needs.
 - Tests are empty placeholders, and test projects have no reference to the projects they test.
