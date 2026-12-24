@@ -1,1 +1,103 @@
 # Recipe Book
+
+A small recipe-sharing app for the family: one place to keep everyone's recipes instead of scattered notes, screenshots and cookbooks.
+
+> **Status:** early development. The back end is being built first; only recipe creation is implemented so far.
+
+## Planned features
+
+- [x] Create recipes with ingredients, steps, servings and prep/cook times
+- [ ] Browse, edit and delete recipes
+- [ ] Tags and search
+- [ ] Weekly menu planning
+- [ ] Ingredient price lookup
+- [ ] Turn text (or a photo of a recipe) into a structured recipe
+
+## Tech stack
+
+- **.NET 10 / C# 14**, ASP.NET Core Minimal APIs
+- **PostgreSQL** with Entity Framework Core (Npgsql)
+- **Scrutor** for handler decoration (logging)
+- **OpenAPI** document generated in development
+- **xUnit** test projects for the API and the domain
+
+## Architecture
+
+The solution follows a **vertical slice** layout on top of a small, framework-free domain:
+
+```
+src/
+  RecipeBook.Domain/        Entities and business rules (Recipe, Ingredient, RecipeStep, Guard)
+  RecipeBook.Api/
+    Features/               One file per use case: request, endpoint, command and handler together
+    Common/                 Endpoint discovery, Result/Error types, CQRS contracts, logging decorator
+    Infrastructure/         EF Core DbContext and entity configurations
+tests/
+  RecipeBook.Domain.Tests/
+  RecipeBook.Api.Tests/
+```
+
+- Every endpoint implements `IEndpoint` and is registered automatically under `/api`.
+- Requests are mapped to commands/queries handled by `ICommandHandler` / `IQueryHandler`, wrapped by a logging decorator.
+- Handlers return a `Result<T>` instead of throwing; errors are turned into RFC 7807 `ProblemDetails` responses.
+- The domain validates its own invariants (lengths, ranges, quantities) through `Guard`.
+
+## Getting started
+
+**Requirements:** [.NET 10 SDK](https://dotnet.microsoft.com/download) and a PostgreSQL instance.
+
+```bash
+git clone https://github.com/BelangerOlivier/RecipeBook.git
+cd RecipeBook
+
+# Point the API to your database (stored outside the repo)
+dotnet user-secrets --project src/RecipeBook.Api set "ConnectionStrings:RecipeBook" \
+  "Host=localhost;Database=recipebook;Username=postgres;Password=yourpassword"
+
+dotnet run --project src/RecipeBook.Api
+```
+
+The API listens on `http://localhost:5105` (and `https://localhost:7196` with the `https` profile).
+In development, the OpenAPI document is available at `/openapi/v1.json`.
+
+> Database migrations are not in the repository yet; the schema will need to be created once they are added.
+
+Run the tests:
+
+```bash
+dotnet test
+```
+
+## API
+
+| Method | Route          | Description       |
+|--------|----------------|-------------------|
+| POST   | `/api/recipes` | Create a recipe   |
+
+Example request:
+
+```json
+{
+  "title": "Pâté chinois",
+  "description": "Family classic",
+  "servings": 6,
+  "prepTimeMinutes": 30,
+  "cookTimeMinutes": 45,
+  "ingredients": [
+    { "name": "Ground beef", "quantity": 1, "unit": "lb" },
+    { "name": "Cream-style corn", "quantity": 1, "unit": "can" },
+    { "name": "Potatoes", "quantity": 6, "unit": null }
+  ],
+  "steps": [
+    "Brown the beef with the onion.",
+    "Layer beef, corn and mashed potatoes in a dish.",
+    "Bake at 375°F for 45 minutes."
+  ]
+}
+```
+
+Returns `201 Created` with the new recipe's `id`, or `400` with validation details.
+
+---
+
+*Recipe Book is a personal project.*
