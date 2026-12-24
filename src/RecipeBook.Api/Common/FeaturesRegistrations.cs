@@ -22,6 +22,10 @@ public static class FeaturesRegistrations
             .AddClasses(c => c.AssignableTo<IEndpoint>(), publicOnly: false)
                 .As<IEndpoint>().WithSingletonLifetime());
 
+        services.TryDecorate(typeof(IQueryHandler<,>), typeof(DomainExceptionDecorator.QueryHandler<,>));
+        services.TryDecorate(typeof(ICommandHandler<>), typeof(DomainExceptionDecorator.CommandHandler<>));
+        services.TryDecorate(typeof(ICommandHandler<,>), typeof(DomainExceptionDecorator.CommandHandler<,>));
+
         services.TryDecorate(typeof(IQueryHandler<,>), typeof(LoggingDecorator.QueryHandler<,>));
         services.TryDecorate(typeof(ICommandHandler<>), typeof(LoggingDecorator.CommandHandler<>));
         services.TryDecorate(typeof(ICommandHandler<,>), typeof(LoggingDecorator.CommandHandler<,>));
