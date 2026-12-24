@@ -36,7 +36,6 @@ public static class CreateRecipe
 
     public sealed record Response(Guid Id);
 
-    // Application command: kept separate from the HTTP shape.
     public sealed record Command(
         string Title,
         string? Description,
