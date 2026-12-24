@@ -2,7 +2,7 @@
 
 A small recipe-sharing app for the family: one place to keep everyone's recipes instead of scattered notes, screenshots and cookbooks.
 
-> **Status:** early development. The back end is being built first; only recipe creation is implemented so far.
+> **Status:** early development. The back end is being built first; only creating and listing recipes are implemented so far.
 
 ## Planned features
 
@@ -77,9 +77,12 @@ dotnet test
 
 | Method | Route          | Description       |
 |--------|----------------|-------------------|
+| GET    | `/api/recipes` | List recipes      |
 | POST   | `/api/recipes` | Create a recipe   |
 
-Example request:
+`GET /api/recipes?page=1&pageSize=15` returns recipes newest first, without ingredients or steps, as `{ items, page, pageSize, totalCount, totalPages }`. Both parameters are optional. `pageSize` defaults to 15; values outside 1-100 (and pages below 1) are adjusted to the nearest valid one.
+
+Example request to create a recipe:
 
 ```json
 {

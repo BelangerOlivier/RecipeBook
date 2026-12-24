@@ -70,4 +70,4 @@ Paths are under `src/RecipeBook.Api/` unless they start with another folder or a
 
 Remove each line once it is fixed.
 
-- Tests are empty placeholders, and test projects have no reference to the projects they test.
+- Domain tests are an empty placeholder, and the domain test project has no reference to the project it tests.

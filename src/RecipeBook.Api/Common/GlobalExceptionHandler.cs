@@ -15,6 +15,22 @@ internal sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log
         System.Exception exception,
         CancellationToken cancellationToken)
     {
+        if (exception is BadHttpRequestException badRequest)
+        {
+            httpContext.Response.StatusCode = badRequest.StatusCode;
+
+            await httpContext.Response.WriteAsJsonAsync(
+                new ProblemDetails
+                {
+                    Status = badRequest.StatusCode,
+                    Title = "Bad Request",
+                    Detail = "The request could not be read.",
+                },
+                cancellationToken);
+
+            return true;
+        }
+
         logger.LogError(exception, "Unhandled exception for {Method} {Path}",
             httpContext.Request.Method, httpContext.Request.Path);
 

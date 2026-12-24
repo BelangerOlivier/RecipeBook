@@ -1,0 +1,18 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+
+namespace RecipeBook.Api.Tests;
+
+[Collection(ApiCollection.Name)]
+public sealed class OpenApiTests(RecipeBookApiFactory factory)
+{
+    [Fact]
+    public async Task Gives_each_use_case_its_own_response_schema()
+    {
+        var document = await factory.CreateClient().GetFromJsonAsync<JsonElement>("/openapi/v1.json");
+        var schemas = document.GetProperty("components").GetProperty("schemas");
+
+        Assert.True(schemas.GetProperty("ListRecipesResponse").GetProperty("properties").TryGetProperty("items", out _));
+        Assert.True(schemas.GetProperty("CreateRecipeResponse").GetProperty("properties").TryGetProperty("id", out _));
+    }
+}

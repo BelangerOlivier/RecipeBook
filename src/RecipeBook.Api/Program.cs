@@ -1,6 +1,7 @@
 using System;
 
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -18,7 +19,14 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddInfrastructure();
 builder.Services.AddFeatures();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.CreateSchemaReferenceId = type =>
+    {
+        var id = OpenApiOptions.CreateDefaultSchemaReferenceId(type);
+        return id is null ? null : type.Type.DeclaringType?.Name + id;
+    };
+});
 
 var app = builder.Build();
 
