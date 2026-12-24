@@ -24,7 +24,7 @@ Recipe Book: a family recipe-sharing app.
 | Run API and PostgreSQL in Docker (http://localhost:8080) | `docker compose up --build` |
 | Add a migration | `dotnet ef migrations add <Name> --project src/RecipeBook.Api --output-dir Infrastructure/Migrations` |
 
-Migrations are applied at startup in Development.
+In Development, every startup deletes the database, applies the migrations and seeds the sample recipes (`Infrastructure/Seeding/`).
 
 The connection string `ConnectionStrings:RecipeBook` is set in `src/RecipeBook.Api/appsettings.Development.json` (PostgreSQL from `compose.yaml`). To override it with user secrets, run `dotnet user-secrets init --project src/RecipeBook.Api` first.
 

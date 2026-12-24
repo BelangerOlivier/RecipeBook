@@ -7,6 +7,7 @@ using Microsoft.Extensions.Hosting;
 using RecipeBook.Api.Common;
 using RecipeBook.Api.Common.Endpoints;
 using RecipeBook.Api.Infrastructure;
+using RecipeBook.Api.Infrastructure.Seeding;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,7 +27,7 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    await app.Services.MigrateDatabaseAsync();
+    await app.Services.ResetDatabaseAsync();
 }
 
 app.UseHttpsRedirection();

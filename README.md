@@ -63,9 +63,9 @@ dotnet run --project src/RecipeBook.Api
 
 The API then listens on `http://localhost:5105` (and `https://localhost:7196` with the `https` profile).
 
-In development, database migrations are applied when the API starts, and the OpenAPI document is available at `/openapi/v1.json`.
+In development, **every API start deletes the database**, recreates it from the migrations and fills it with 20 sample recipes, so anything you added is lost on restart. The OpenAPI document is available at `/openapi/v1.json`.
 
-`docker compose down` stops the containers and keeps the data; add `-v` to delete the database.
+`docker compose down` stops the containers; add `-v` to also delete the database volume.
 
 Run the tests:
 
