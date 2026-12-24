@@ -65,9 +65,3 @@ Paths are under `src/RecipeBook.Api/` unless they start with another folder or a
 - Use file-scoped namespaces and 4-space indentation in C#.
 - API package versions go in `Directory.Packages.props`. Test projects opt out and pin versions in their `.csproj`.
 - Commit messages: `feat: ...`, `fix: ...`.
-
-## Known issues
-
-Remove each line once it is fixed.
-
-- Domain tests are an empty placeholder, and the domain test project has no reference to the project it tests.

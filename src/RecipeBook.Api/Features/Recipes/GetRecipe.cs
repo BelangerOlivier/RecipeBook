@@ -82,9 +82,7 @@ public static class GetRecipe
                 .SingleOrDefaultAsync(cancellationToken);
 
             if (recipe is null)
-            {
                 return Error.NotFound("Recipe.NotFound", $"Recipe '{query.Id}' was not found.");
-            }
 
             return recipe;
         }

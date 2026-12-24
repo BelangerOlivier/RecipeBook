@@ -2,7 +2,7 @@
 
 A small recipe-sharing app for the family: one place to keep everyone's recipes instead of scattered notes, screenshots and cookbooks.
 
-> **Status:** early development. The back end is being built first; only creating, listing and reading recipes are implemented so far.
+> **Status:** early development. The back end is being built first; only creating, listing, reading and deleting recipes are implemented so far.
 
 ## Planned features
 
@@ -80,10 +80,13 @@ dotnet test
 | GET    | `/api/recipes`      | List recipes      |
 | GET    | `/api/recipes/{id}` | Get a recipe      |
 | POST   | `/api/recipes`      | Create a recipe   |
+| DELETE | `/api/recipes/{id}` | Delete a recipe   |
 
 `GET /api/recipes?page=1&pageSize=15` returns recipes newest first, without ingredients or steps, as `{ items, page, pageSize, totalCount, totalPages }`. Both parameters are optional. `pageSize` defaults to 15; values outside 1-100 (and pages below 1) are adjusted to the nearest valid one.
 
 `GET /api/recipes/{id}` returns one recipe with its ingredients and steps in order, or `404` if there is no recipe with that id.
+
+`DELETE /api/recipes/{id}` returns `204 No Content`, or `404` if there is no recipe with that id or it is already deleted. It is a soft delete: the recipe stays in the database, marked as deleted, and the API no longer returns it. There is no restore endpoint yet. In development, the database reset at each start removes deleted recipes too.
 
 Example request to create a recipe:
 

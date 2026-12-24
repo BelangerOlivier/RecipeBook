@@ -22,6 +22,8 @@ public sealed class Recipe : Entity
     public int? CookTimeMinutes { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
+    public bool IsDeleted { get; private set; }
+    public DateTimeOffset? DeletedAt { get; private set; }
 
     public IReadOnlyList<Ingredient> Ingredients => _ingredients;
     public IReadOnlyList<RecipeStep> Steps => _steps;
@@ -48,6 +50,15 @@ public sealed class Recipe : Entity
         PrepTimeMinutes = Guard.InRange(prepTimeMinutes, 0, MaxMinutes, nameof(PrepTimeMinutes));
         CookTimeMinutes = Guard.InRange(cookTimeMinutes, 0, MaxMinutes, nameof(CookTimeMinutes));
         UpdatedAt = now;
+    }
+
+    public void Delete(DateTimeOffset now)
+    {
+        if (IsDeleted)
+            throw new DomainException("Recipe is already deleted.");
+
+        IsDeleted = true;
+        DeletedAt = now;
     }
 
     public void SetIngredients(IEnumerable<Ingredient> ingredients)
