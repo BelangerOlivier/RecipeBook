@@ -16,4 +16,20 @@ public sealed class OpenApiTests(RecipeBookApiFactory factory)
         Assert.True(schemas.GetProperty("GetRecipeResponse").GetProperty("properties").TryGetProperty("steps", out _));
         Assert.True(schemas.GetProperty("CreateRecipeResponse").GetProperty("properties").TryGetProperty("id", out _));
     }
+
+    [Fact]
+    public async Task Marks_optional_request_fields_as_optional_and_numbers_as_numbers()
+    {
+        var document = await factory.CreateClient().GetFromJsonAsync<JsonElement>("/openapi/v1.json");
+        var schemas = document.GetProperty("components").GetProperty("schemas");
+
+        foreach (var name in new[] { "CreateRecipeRequest", "UpdateRecipeRequest" })
+        {
+            var schema = schemas.GetProperty(name);
+            var required = schema.GetProperty("required").EnumerateArray().Select(r => r.GetString()).Order();
+
+            Assert.Equal(["ingredients", "servings", "steps", "title"], required);
+            Assert.Equal("integer", schema.GetProperty("properties").GetProperty("servings").GetProperty("type").GetString());
+        }
+    }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.OpenApi;
@@ -13,6 +14,9 @@ using RecipeBook.Api.Infrastructure.Seeding;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddValidation();
+// Numbers must be JSON numbers, so the OpenAPI document does not also allow strings.
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddSingleton(TimeProvider.System);

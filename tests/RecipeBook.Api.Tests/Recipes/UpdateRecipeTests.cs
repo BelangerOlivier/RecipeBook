@@ -24,9 +24,10 @@ public sealed class UpdateRecipeTests(RecipeBookApiFactory factory)
         {
             var before = await Get(id);
             var request = new UpdateRecipe.Request(
-                "Updated title", "Updated description", 8, 15, 25,
+                "Updated title", 8,
                 [new("Milk", 2, "cup"), new("Egg", 3, null)],
-                ["Whisk.", "Cook."]);
+                ["Whisk.", "Cook."],
+                "Updated description", 15, 25);
 
             var response = await _client.PutAsJsonAsync($"/api/recipes/{id}", request);
 
@@ -198,7 +199,7 @@ public sealed class UpdateRecipeTests(RecipeBookApiFactory factory)
     }
 
     private static UpdateRecipe.Request ValidRequest() =>
-        new("Updated title", null, 2, null, null, [new("Milk", 1, "cup")], ["Whisk."]);
+        new("Updated title", 2, [new("Milk", 1, "cup")], ["Whisk."]);
 
     private static async Task AssertRecipeNotFound(HttpResponseMessage response)
     {
@@ -219,7 +220,7 @@ public sealed class UpdateRecipeTests(RecipeBookApiFactory factory)
     private async Task<Guid> Create()
     {
         var request = new CreateRecipe.Request(
-            "Recipe to update", "Original", 4, 10, 20, [new("Flour", 1, "cup")], ["Mix."]);
+            "Recipe to update", 4, [new("Flour", 1, "cup")], ["Mix."], "Original", 10, 20);
 
         var response = await _client.PostAsJsonAsync("/api/recipes", request);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);

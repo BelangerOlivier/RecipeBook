@@ -59,6 +59,17 @@ public sealed class CreateRecipeTests(RecipeBookApiFactory factory)
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
 
+    [Fact]
+    public async Task Rejects_a_number_sent_as_a_string()
+    {
+        const string body = """{"title":"Recipe to reject","servings":"2","ingredients":[],"steps":[]}""";
+
+        var response = await _client.PostAsync(
+            "/api/recipes", new StringContent(body, Encoding.UTF8, "application/json"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     private static CreateRecipe.Request ValidRequest() =>
-        new("Recipe to reject", null, 2, null, null, [new("Milk", 1, "cup")], ["Whisk."]);
+        new("Recipe to reject", 2, [new("Milk", 1, "cup")], ["Whisk."]);
 }

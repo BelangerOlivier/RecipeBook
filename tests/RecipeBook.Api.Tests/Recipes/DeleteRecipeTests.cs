@@ -109,7 +109,7 @@ public sealed class DeleteRecipeTests(RecipeBookApiFactory factory)
     private async Task<Guid> Create()
     {
         var request = new CreateRecipe.Request(
-            "Recipe to delete", null, 4, null, null, [new("Flour", 1, "cup")], ["Mix."]);
+            "Recipe to delete", 4, [new("Flour", 1, "cup")], ["Mix."]);
 
         var response = await _client.PostAsJsonAsync("/api/recipes", request);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);

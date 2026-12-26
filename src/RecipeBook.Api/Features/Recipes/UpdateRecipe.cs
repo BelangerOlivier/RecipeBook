@@ -23,17 +23,17 @@ public static class UpdateRecipe
 {
     public sealed record Request(
         [Required, StringLength(Recipe.TitleMaxLength)] string Title,
-        [StringLength(Recipe.DescriptionMaxLength)] string? Description,
         [Range(0, Recipe.MaxServings)] int Servings,
-        [Range(0, Recipe.MaxMinutes)] int? PrepTimeMinutes,
-        [Range(0, Recipe.MaxMinutes)] int? CookTimeMinutes,
         [Required, MaxLength(Recipe.MaxIngredients)] IReadOnlyList<IngredientInput> Ingredients,
-        [Required, MaxLength(Recipe.MaxSteps)] IReadOnlyList<string> Steps);
+        [Required, MaxLength(Recipe.MaxSteps)] IReadOnlyList<string> Steps,
+        [StringLength(Recipe.DescriptionMaxLength)] string? Description = null,
+        [Range(0, Recipe.MaxMinutes)] int? PrepTimeMinutes = null,
+        [Range(0, Recipe.MaxMinutes)] int? CookTimeMinutes = null);
 
     public sealed record IngredientInput(
         [Required, StringLength(Ingredient.NameMaxLength)] string Name,
-        [Range(0.001, 1_000_000)] decimal? Quantity,
-        [StringLength(Ingredient.UnitMaxLength)] string? Unit);
+        [Range(0.001, 1_000_000)] decimal? Quantity = null,
+        [StringLength(Ingredient.UnitMaxLength)] string? Unit = null);
 
     public sealed record Command(
         Guid Id,

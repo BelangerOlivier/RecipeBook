@@ -20,16 +20,16 @@ public sealed class GetRecipeTests(RecipeBookApiFactory factory)
     {
         var request = new CreateRecipe.Request(
             "Pâté chinois",
-            "Family classic",
             6,
-            30,
-            45,
             [
                 new("Ground beef", 1.5m, "lb"),
                 new("Cream-style corn", 1, "can"),
                 new("Potatoes", null, null),
             ],
-            ["Brown the beef.", "Layer beef, corn and potatoes.", "Bake."]);
+            ["Brown the beef.", "Layer beef, corn and potatoes.", "Bake."],
+            "Family classic",
+            30,
+            45);
 
         var created = await _client.PostAsJsonAsync("/api/recipes", request);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
