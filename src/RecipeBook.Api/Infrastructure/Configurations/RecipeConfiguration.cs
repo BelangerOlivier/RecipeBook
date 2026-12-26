@@ -17,6 +17,8 @@ internal sealed class RecipeConfiguration : IEntityTypeConfiguration<Recipe>
         builder.Property(r => r.Description).HasMaxLength(Recipe.DescriptionMaxLength);
         builder.HasIndex(r => r.CreatedAt);
         builder.HasQueryFilter(r => !r.IsDeleted);
+        
+        builder.Property<uint>("Version").IsRowVersion();
 
         builder.OwnsMany(r => r.Ingredients, ingredient =>
         {

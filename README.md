@@ -87,9 +87,9 @@ dotnet test
 
 `GET /api/recipes/{id}` returns one recipe with its ingredients and steps in order, or `404` if there is no recipe with that id.
 
-`PUT /api/recipes/{id}` replaces a recipe. It takes the same body as the create request below, and its ingredients and steps replace the current ones. An omitted optional field is cleared, and omitted `servings` becomes 0. It returns `204 No Content`, `400` with details if the body is invalid, or `404` if there is no recipe with that id or it is deleted. There is no conflict check: if two people edit the same recipe, the last save wins.
+`PUT /api/recipes/{id}` replaces a recipe. It takes the same body as the create request below, and its ingredients and steps replace the current ones. An omitted optional field is cleared, and omitted `servings` becomes 0. It returns `204 No Content`, `400` with details if the body is invalid, or `404` if there is no recipe with that id or it is deleted. If two saves of the same recipe overlap, the later one gets `409 Conflict` and can be retried. There is no check against edits saved since the client last read the recipe: the last save wins.
 
-`DELETE /api/recipes/{id}` returns `204 No Content`, or `404` if there is no recipe with that id or it is already deleted. It is a soft delete: the recipe stays in the database, marked as deleted, and the API no longer returns it. There is no restore endpoint yet. In development, the database reset at each start removes deleted recipes too.
+`DELETE /api/recipes/{id}` returns `204 No Content`, `404` if there is no recipe with that id or it is already deleted, or `409` if it was saved by another request at the same moment. It is a soft delete: the recipe stays in the database, marked as deleted, and the API no longer returns it. There is no restore endpoint yet. In development, the database reset at each start removes deleted recipes too.
 
 Example request to create a recipe:
 
@@ -112,6 +112,8 @@ Example request to create a recipe:
   ]
 }
 ```
+
+A recipe can have up to 100 ingredients and 100 steps.
 
 Returns `201 Created` with the new recipe's `id`, or `400` with validation details.
 

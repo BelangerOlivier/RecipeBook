@@ -114,5 +114,38 @@ public sealed class RecipeTests
         Assert.Equal([1, 2], recipe.Steps.Select(s => s.Position));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void An_ingredient_rejects_a_quantity_that_is_not_above_zero(int quantity)
+    {
+        Assert.Throws<DomainException>(() => Ingredient.Create("Flour", quantity, "cup"));
+    }
+
+    [Fact]
+    public void SetIngredients_rejects_too_many_and_keeps_the_current_ones()
+    {
+        var recipe = CreateRecipe();
+        var atLimit = Enumerable.Range(0, Recipe.MaxIngredients).Select(_ => Ingredient.Create("Flour", 1, "cup"));
+        recipe.SetIngredients(atLimit);
+
+        var tooMany = Enumerable.Range(0, Recipe.MaxIngredients + 1).Select(_ => Ingredient.Create("Milk", 1, "cup"));
+
+        Assert.Throws<DomainException>(() => recipe.SetIngredients(tooMany));
+        Assert.Equal(Recipe.MaxIngredients, recipe.Ingredients.Count);
+        Assert.All(recipe.Ingredients, i => Assert.Equal("Flour", i.Name));
+    }
+
+    [Fact]
+    public void SetSteps_rejects_too_many_and_keeps_the_current_ones()
+    {
+        var recipe = CreateRecipe();
+        recipe.SetSteps(Enumerable.Repeat("Mix.", Recipe.MaxSteps));
+
+        Assert.Throws<DomainException>(() => recipe.SetSteps(Enumerable.Repeat("Cook.", Recipe.MaxSteps + 1)));
+        Assert.Equal(Recipe.MaxSteps, recipe.Steps.Count);
+        Assert.All(recipe.Steps, s => Assert.Equal("Mix.", s.Instruction));
+    }
+
     private static Recipe CreateRecipe() => Recipe.Create("Pâté chinois", null, 6, null, null, CreatedAt);
 }

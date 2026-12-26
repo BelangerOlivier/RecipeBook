@@ -26,8 +26,8 @@ public static class CreateRecipe
         [Range(0, Recipe.MaxServings)] int Servings,
         [Range(0, Recipe.MaxMinutes)] int? PrepTimeMinutes,
         [Range(0, Recipe.MaxMinutes)] int? CookTimeMinutes,
-        [Required] IReadOnlyList<IngredientInput> Ingredients,
-        [Required] IReadOnlyList<string> Steps);
+        [Required, MaxLength(Recipe.MaxIngredients)] IReadOnlyList<IngredientInput> Ingredients,
+        [Required, MaxLength(Recipe.MaxSteps)] IReadOnlyList<string> Steps);
 
     public sealed record IngredientInput(
         [Required, StringLength(Ingredient.NameMaxLength)] string Name,
@@ -86,7 +86,7 @@ public static class CreateRecipe
                 command.CookTimeMinutes,
                 clock.GetUtcNow());
 
-            recipe.SetIngredients(command.Ingredients.Select(i => Ingredient.Create(i.Name, i.Quantity, i.Unit)));
+            recipe.SetIngredients(command.Ingredients.Select(i => Ingredient.Create(i?.Name!, i?.Quantity, i?.Unit)));
             recipe.SetSteps(command.Steps);
 
             db.Recipes.Add(recipe);

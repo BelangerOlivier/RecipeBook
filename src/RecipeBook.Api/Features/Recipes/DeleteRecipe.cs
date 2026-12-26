@@ -36,7 +36,8 @@ public static class DeleteRecipe
                 .WithName(nameof(DeleteRecipe))
                 .WithTags(EndpointTags.Recipes)
                 .WithSummary("Delete a recipe")
-                .ProducesProblem(StatusCodes.Status404NotFound);
+                .ProducesProblem(StatusCodes.Status404NotFound)
+                .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
     internal sealed class Handler(AppDbContext db, TimeProvider clock) : ICommandHandler<Command>

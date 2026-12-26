@@ -119,6 +119,58 @@ public sealed class UpdateRecipeTests(RecipeBookApiFactory factory)
     }
 
     [Fact]
+    public async Task Rejects_a_null_ingredient_and_leaves_the_recipe_unchanged()
+    {
+        var id = await Create();
+
+        try
+        {
+            var before = await Get(id);
+
+            var response = await _client.PutAsJsonAsync($"/api/recipes/{id}", ValidRequest() with { Ingredients = [null!] });
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            await AssertUnchanged(before);
+        }
+        finally
+        {
+            await Remove(id);
+        }
+    }
+
+    [Fact]
+    public async Task Refuses_a_save_based_on_an_outdated_read()
+    {
+        var id = await Create();
+
+        try
+        {
+            using var firstScope = factory.Services.CreateScope();
+            using var secondScope = factory.Services.CreateScope();
+            var firstDb = firstScope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var secondDb = secondScope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var first = await firstDb.Recipes.SingleAsync(r => r.Id == id);
+            var second = await secondDb.Recipes.SingleAsync(r => r.Id == id);
+
+            first.SetSteps(["First."]);
+            first.UpdateDetails("First", null, 2, null, null, first.UpdatedAt.AddMinutes(1));
+            await firstDb.SaveChangesAsync();
+
+            second.SetSteps(["Second."]);
+            second.UpdateDetails("Second", null, 2, null, null, second.UpdatedAt.AddMinutes(2));
+
+            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => secondDb.SaveChangesAsync());
+            var after = await Get(id);
+            Assert.Equal("First", after.Title);
+            Assert.Equal(["First."], after.Steps);
+        }
+        finally
+        {
+            await Remove(id);
+        }
+    }
+
+    [Fact]
     public async Task Returns_not_found_for_a_deleted_recipe()
     {
         var id = await Create();

@@ -65,8 +65,6 @@ For every endpoint, set `WithName`, `WithTags` and `WithSummary`. Add `ProducesV
 
 ## 5. Tests
 
-See "First-time setup: tests" if a test project has no reference to the project it tests.
-
 - `tests/RecipeBook.Domain.Tests`: each new or changed domain rule, including its limits.
 - `tests/RecipeBook.Api.Tests`: call the endpoint over HTTP. Cover success, and each error case from step 1 (validation failure, not found, conflict).
 
@@ -87,24 +85,11 @@ If Docker or PostgreSQL is unavailable, say which checks did not run. Do not rep
 ## 7. Docs
 
 - `README.md`: the API table, the planned-features checklist and the status line.
-- `AGENTS.md`: only if a convention changed or a known issue was fixed.
+- `AGENTS.md`: only if a convention changed.
 
 ## 8. Report
 
 List the files changed, the commands run and their results, and anything skipped. Leave the changes uncommitted.
-
-## First-time setup: tests
-
-Do this once per test project, when a feature first needs it.
-
-1. Add a `ProjectReference` to the tested project in the test `.csproj`.
-2. Delete the `UnitTest1.cs` placeholder once a real test exists.
-3. For API tests only:
-   - Add `Microsoft.AspNetCore.Mvc.Testing` to the test `.csproj`, with a pinned version (test projects do not use central package versions).
-   - Use `WebApplicationFactory<Program>`.
-   - Override `ConnectionStrings:RecipeBook` to use a separate database, `recipebook_test`, on the `compose.yaml` server. Never run tests against the development database.
-   - The factory runs in Development by default, so startup applies the migrations and creates that database. No schema setup is needed in the tests.
-4. When both test projects are set up, remove the tests line from "Known issues" in `AGENTS.md`.
 
 ## Gotchas
 

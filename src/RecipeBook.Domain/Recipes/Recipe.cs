@@ -8,6 +8,8 @@ public sealed class Recipe : Entity
     public const int DescriptionMaxLength = 2000;
     public const int MaxServings = 100;
     public const int MaxMinutes = 7 * 24 * 60;
+    public const int MaxIngredients = 100;
+    public const int MaxSteps = 100;
 
     private readonly List<Ingredient> _ingredients = [];
     private readonly List<RecipeStep> _steps = [];
@@ -63,9 +65,13 @@ public sealed class Recipe : Entity
 
     public void SetIngredients(IEnumerable<Ingredient> ingredients)
     {
+        var items = ingredients.ToList();
+        if (items.Count > MaxIngredients)
+            throw new DomainException($"A recipe can have at most {MaxIngredients} ingredients.");
+
         _ingredients.Clear();
         var position = 1;
-        foreach (var ingredient in ingredients)
+        foreach (var ingredient in items)
         {
             ingredient.Position = position++;
             _ingredients.Add(ingredient);
@@ -74,9 +80,13 @@ public sealed class Recipe : Entity
 
     public void SetSteps(IEnumerable<string> instructions)
     {
+        var items = instructions.ToList();
+        if (items.Count > MaxSteps)
+            throw new DomainException($"A recipe can have at most {MaxSteps} steps.");
+
         _steps.Clear();
         var position = 1;
-        foreach (var instruction in instructions)
+        foreach (var instruction in items)
         {
             _steps.Add(RecipeStep.Create(instruction, position++));
         }
