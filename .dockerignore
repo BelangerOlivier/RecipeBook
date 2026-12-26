@@ -4,3 +4,6 @@
 .vs
 .claude
 tests
+**/node_modules
+**/dist
+src/RecipeBook.App

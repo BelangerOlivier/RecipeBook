@@ -2,7 +2,7 @@
 
 A small recipe-sharing app for the family: one place to keep everyone's recipes instead of scattered notes, screenshots and cookbooks.
 
-> **Status:** early development. The back end is being built first; only creating, listing, reading, updating and deleting recipes are implemented so far.
+> **Status:** early development. The back end is being built first; only creating, listing, reading, updating and deleting recipes are implemented so far. The front-end is an empty shell.
 
 ## Planned features
 
@@ -20,6 +20,7 @@ A small recipe-sharing app for the family: one place to keep everyone's recipes 
 - **Scrutor** for handler decoration (logging)
 - **OpenAPI** document generated in development
 - **xUnit** test projects for the API and the domain
+- **React** and **TypeScript** front-end, built with Vite and managed with pnpm
 
 ## Architecture
 
@@ -32,6 +33,7 @@ src/
     Features/               One file per use case: request, endpoint, command and handler together
     Common/                 Endpoint discovery, Result/Error types, CQRS contracts, logging decorator
     Infrastructure/         EF Core DbContext and entity configurations
+  RecipeBook.App/           React front-end
 tests/
   RecipeBook.Domain.Tests/
   RecipeBook.Api.Tests/
@@ -66,6 +68,16 @@ The API then listens on `http://localhost:5105` (and `https://localhost:7196` wi
 In development, **every API start deletes the database**, recreates it from the migrations and fills it with 20 sample recipes, so anything you added is lost on restart. The OpenAPI document is available at `/openapi/v1.json`.
 
 `docker compose down` stops the containers; add `-v` to also delete the database volume.
+
+To run the front-end, which needs [Node.js](https://nodejs.org/) 22.12 or later and [pnpm](https://pnpm.io/installation):
+
+```bash
+cd src/RecipeBook.App
+pnpm install
+pnpm dev
+```
+
+It listens on `http://localhost:5173` and does not call the API yet.
 
 Run the tests:
 

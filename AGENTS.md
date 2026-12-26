@@ -9,6 +9,7 @@ Recipe Book: a family recipe-sharing app.
 - Scrutor (assembly scanning, handler decoration)
 - Built-in validation (`AddValidation`) and OpenAPI
 - xUnit 2
+- Front-end: React 19, TypeScript, Vite, Oxlint, pnpm
 
 ## Commands (run from repo root)
 
@@ -22,6 +23,10 @@ Recipe Book: a family recipe-sharing app.
 | Run with https (7196) | `dotnet run --project src/RecipeBook.Api --launch-profile https` |
 | Start PostgreSQL only | `docker compose up -d db` |
 | Run API and PostgreSQL in Docker (http://localhost:8080) | `docker compose up --build` |
+| Install front-end packages | `pnpm --dir src/RecipeBook.App install` |
+| Run the front-end (http://localhost:5173) | `pnpm --dir src/RecipeBook.App dev` |
+| Build the front-end | `pnpm --dir src/RecipeBook.App build` |
+| Lint the front-end | `pnpm --dir src/RecipeBook.App lint` |
 | Add a migration | `dotnet ef migrations add <Name> --project src/RecipeBook.Api --output-dir Infrastructure/Migrations` |
 
 In Development, every startup deletes the database, applies the migrations and seeds the sample recipes (`Infrastructure/Seeding/`).
@@ -34,6 +39,7 @@ The connection string `ConnectionStrings:RecipeBook` is set in `src/RecipeBook.A
 - `src/RecipeBook.Api/Features/<Area>/`: one file per use case
 - `src/RecipeBook.Api/Common/`: endpoints, `Result`/`Error`, CQRS contracts, logging decorator
 - `src/RecipeBook.Api/Infrastructure/`: `AppDbContext`, EF configurations
+- `src/RecipeBook.App/`: React front-end
 - `tests/`: `RecipeBook.Domain.Tests`, `RecipeBook.Api.Tests`
 
 ## Read when relevant
