@@ -77,9 +77,11 @@ pnpm install
 pnpm dev
 ```
 
-It listens on `http://localhost:5173` and does not call the API yet.
+It listens on `http://localhost:5173` and forwards `/api` requests to the API on `http://localhost:5105`. No screen calls the API yet.
 
-Run the tests:
+The typed API client is generated from the OpenAPI document. After changing the API, run `pnpm gen:api` with the API running.
+
+Run the back-end tests (`pnpm test` runs the front-end ones):
 
 ```bash
 dotnet test
@@ -125,7 +127,7 @@ Example request to create a recipe:
 }
 ```
 
-A recipe can have up to 100 ingredients and 100 steps.
+A recipe can have up to 100 ingredients and 100 steps. Numbers must be sent as JSON numbers: `"6"` is rejected with `400`.
 
 Returns `201 Created` with the new recipe's `id`, or `400` with validation details.
 

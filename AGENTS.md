@@ -27,6 +27,8 @@ Recipe Book: a family recipe-sharing app.
 | Run the front-end (http://localhost:5173) | `pnpm --dir src/RecipeBook.App dev` |
 | Build the front-end | `pnpm --dir src/RecipeBook.App build` |
 | Lint the front-end | `pnpm --dir src/RecipeBook.App lint` |
+| Test the front-end | `pnpm --dir src/RecipeBook.App test` |
+| Regenerate the API client (API running) | `pnpm --dir src/RecipeBook.App gen:api` |
 | Add a migration | `dotnet ef migrations add <Name> --project src/RecipeBook.Api --output-dir Infrastructure/Migrations` |
 
 In Development, every startup deletes the database, applies the migrations and seeds the sample recipes (`Infrastructure/Seeding/`).
@@ -39,7 +41,7 @@ The connection string `ConnectionStrings:RecipeBook` is set in `src/RecipeBook.A
 - `src/RecipeBook.Api/Features/<Area>/`: one file per use case
 - `src/RecipeBook.Api/Common/`: endpoints, `Result`/`Error`, CQRS contracts, logging decorator
 - `src/RecipeBook.Api/Infrastructure/`: `AppDbContext`, EF configurations
-- `src/RecipeBook.App/`: React front-end
+- `src/RecipeBook.App/`: React front-end; read its `AGENTS.md` before changing it
 - `tests/`: `RecipeBook.Domain.Tests`, `RecipeBook.Api.Tests`
 
 ## Read when relevant
