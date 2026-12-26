@@ -69,7 +69,7 @@ In development, **every API start deletes the database**, recreates it from the 
 
 `docker compose down` stops the containers; add `-v` to also delete the database volume.
 
-To run the front-end, which needs [Node.js](https://nodejs.org/) 22.12 or later and [pnpm](https://pnpm.io/installation):
+To run the front-end, which needs [Node.js](https://nodejs.org/) 22.19 or later and [pnpm](https://pnpm.io/installation):
 
 ```bash
 cd src/RecipeBook.App
