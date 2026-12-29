@@ -1,3 +1,16 @@
+import { createBrowserRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { Providers } from '@/app/Providers'
+import { createQueryClient } from '@/app/queryClient'
+import { routes } from '@/app/router'
+
+const queryClient = createQueryClient()
+const router = createBrowserRouter(routes)
+
 export function App() {
-  return <h1 className="p-4 text-3xl font-semibold">Recipe Book</h1>
+  return (
+    <Providers queryClient={queryClient}>
+      <RouterProvider router={router} />
+    </Providers>
+  )
 }
