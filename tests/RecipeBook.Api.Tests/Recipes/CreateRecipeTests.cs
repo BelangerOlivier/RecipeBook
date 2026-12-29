@@ -50,6 +50,32 @@ public sealed class CreateRecipeTests(RecipeBookApiFactory factory)
     }
 
     [Fact]
+    public async Task Rejects_too_many_tags()
+    {
+        var tags = Enumerable.Range(1, Recipe.MaxTags + 1).Select(i => $"tag {i}");
+
+        var response = await _client.PostAsJsonAsync("/api/recipes", ValidRequest() with { Tags = [.. tags] });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var errors = problem.GetProperty("errors").EnumerateObject().Select(e => e.Name.ToLowerInvariant());
+        Assert.Equal(["tags"], errors);
+    }
+
+    [Theory]
+    [InlineData(" ")]
+    [InlineData(null)]
+    [InlineData("a tag that is far too long to be accepted")]
+    public async Task Rejects_an_invalid_tag(string? tag)
+    {
+        var response = await _client.PostAsJsonAsync("/api/recipes", ValidRequest() with { Tags = [tag!] });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Domain.RuleViolation", problem.GetProperty("code").GetString());
+    }
+
+    [Fact]
     public async Task Reports_an_unreadable_body_as_problem_json()
     {
         var response = await _client.PostAsync(

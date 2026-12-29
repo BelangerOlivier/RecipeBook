@@ -15,6 +15,7 @@ public sealed class OpenApiTests(RecipeBookApiFactory factory)
         Assert.True(schemas.GetProperty("ListRecipesResponse").GetProperty("properties").TryGetProperty("items", out _));
         Assert.True(schemas.GetProperty("GetRecipeResponse").GetProperty("properties").TryGetProperty("steps", out _));
         Assert.True(schemas.GetProperty("CreateRecipeResponse").GetProperty("properties").TryGetProperty("id", out _));
+        Assert.True(schemas.GetProperty("ListTagsResponse").GetProperty("properties").TryGetProperty("items", out _));
     }
 
     [Fact]

@@ -21,4 +21,5 @@ export interface GetRecipeResponse {
   updatedAt: string
   ingredients: GetRecipeIngredient[]
   steps: string[]
+  tags: string[]
 }

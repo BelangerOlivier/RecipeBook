@@ -8,6 +8,61 @@ public sealed class RecipeTests
     private static readonly DateTimeOffset CreatedAt = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    public void SetTags_trims_lowercases_and_removes_duplicates()
+    {
+        var recipe = CreateRecipe();
+
+        recipe.SetTags([" Dessert ", "QUICK", "dessert"]);
+
+        Assert.Equal(["dessert", "quick"], recipe.Tags);
+    }
+
+    [Fact]
+    public void SetTags_replaces_the_tags()
+    {
+        var recipe = CreateRecipe();
+        recipe.SetTags(["dessert"]);
+
+        recipe.SetTags(["soup"]);
+
+        Assert.Equal(["soup"], recipe.Tags);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void SetTags_rejects_a_blank_tag(string tag)
+    {
+        var recipe = CreateRecipe();
+
+        Assert.Throws<DomainException>(() => recipe.SetTags([tag]));
+    }
+
+    [Fact]
+    public void SetTags_limits_the_length_of_a_tag()
+    {
+        var recipe = CreateRecipe();
+        var longest = new string('a', Recipe.TagMaxLength);
+
+        recipe.SetTags([longest]);
+
+        Assert.Throws<DomainException>(() => recipe.SetTags([longest + "a"]));
+        Assert.Equal([longest], recipe.Tags);
+    }
+
+    [Fact]
+    public void SetTags_limits_the_number_of_distinct_tags()
+    {
+        var recipe = CreateRecipe();
+        var tags = Enumerable.Range(1, Recipe.MaxTags).Select(i => $"tag {i}").ToList();
+
+        recipe.SetTags([.. tags, "TAG 1"]);
+
+        Assert.Throws<DomainException>(() => recipe.SetTags([.. tags, "one too many"]));
+        Assert.Equal(tags, recipe.Tags);
+    }
+
+    [Fact]
     public void A_new_recipe_is_not_deleted()
     {
         var recipe = CreateRecipe();

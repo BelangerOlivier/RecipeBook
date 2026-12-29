@@ -36,7 +36,8 @@ public static class ListRecipes
         int? Servings,
         int? PrepTimeMinutes,
         int? CookTimeMinutes,
-        DateTimeOffset CreatedAt);
+        DateTimeOffset CreatedAt,
+        IReadOnlyList<string> Tags);
 
     public sealed record Query(int Page, int PageSize) : IQuery<Response>;
 
@@ -83,7 +84,8 @@ public static class ListRecipes
                     r.Servings,
                     r.PrepTimeMinutes,
                     r.CookTimeMinutes,
-                    r.CreatedAt))
+                    r.CreatedAt,
+                    r.Tags.ToList()))
                 .ToListAsync(cancellationToken);
 
             var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);

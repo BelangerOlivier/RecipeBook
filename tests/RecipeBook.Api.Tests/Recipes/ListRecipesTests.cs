@@ -57,6 +57,15 @@ public sealed class ListRecipesTests(RecipeBookApiFactory factory)
     }
 
     [Fact]
+    public async Task Returns_the_tags_of_each_recipe()
+    {
+        var response = await List("?pageSize=100");
+
+        var soup = Assert.Single(response.Items, r => r.Title == "French onion soup");
+        Assert.Equal(["soup", "comfort food"], soup.Tags);
+    }
+
+    [Fact]
     public async Task Returns_no_items_past_the_last_page()
     {
         var response = await List("?page=3");

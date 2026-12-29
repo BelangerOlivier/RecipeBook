@@ -2,13 +2,14 @@
 
 A small recipe-sharing app for the family: one place to keep everyone's recipes instead of scattered notes, screenshots and cookbooks.
 
-> **Status:** early development. The back end is being built first; only creating, listing, reading, updating and deleting recipes are implemented so far. The front-end is an empty shell.
+> **Status:** early development. The back end is being built first; only creating, listing, reading, updating and deleting recipes, and tagging them, are implemented so far. The front-end is an empty shell.
 
 ## Planned features
 
 - [x] Create recipes with ingredients, steps, servings and prep/cook times
 - [x] Browse, edit and delete recipes
-- [ ] Tags and search
+- [x] Tags
+- [ ] Search
 - [ ] Weekly menu planning
 - [ ] Ingredient price lookup
 - [ ] Turn text (or a photo of a recipe) into a structured recipe
@@ -96,8 +97,11 @@ dotnet test
 | POST   | `/api/recipes`      | Create a recipe   |
 | PUT    | `/api/recipes/{id}` | Update a recipe   |
 | DELETE | `/api/recipes/{id}` | Delete a recipe   |
+| GET    | `/api/tags`         | List tags         |
 
 `GET /api/recipes?page=1&pageSize=15` returns recipes newest first, without ingredients or steps, as `{ items, page, pageSize, totalCount, totalPages }`. Both parameters are optional. `pageSize` defaults to 15; values outside 1-100 (and pages below 1) are adjusted to the nearest valid one.
+
+`GET /api/tags` returns the tags in use, sorted by name, as `{ items: [{ name, recipeCount }] }`. Deleted recipes are not counted.
 
 `GET /api/recipes/{id}` returns one recipe with its ingredients and steps in order, or `404` if there is no recipe with that id.
 
@@ -114,6 +118,7 @@ Example request to create a recipe:
   "servings": 6,
   "prepTimeMinutes": 30,
   "cookTimeMinutes": 45,
+  "tags": ["dinner", "quebecois"],
   "ingredients": [
     { "name": "Ground beef", "quantity": 1, "unit": "lb" },
     { "name": "Cream-style corn", "quantity": 1, "unit": "can" },
@@ -127,7 +132,7 @@ Example request to create a recipe:
 }
 ```
 
-A recipe can have up to 100 ingredients and 100 steps. Numbers must be sent as JSON numbers: `"6"` is rejected with `400`.
+A recipe can have up to 100 ingredients, 100 steps and 10 tags of at most 30 characters each. Tags are optional, trimmed and lowercased, and duplicates are removed; a blank tag is rejected. Recipes in the list and single-recipe responses include their `tags`. Numbers must be sent as JSON numbers: `"6"` is rejected with `400`.
 
 Returns `201 Created` with the new recipe's `id`, or `400` with validation details.
 

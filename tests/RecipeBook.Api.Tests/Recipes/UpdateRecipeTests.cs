@@ -27,7 +27,7 @@ public sealed class UpdateRecipeTests(RecipeBookApiFactory factory)
                 "Updated title", 8,
                 [new("Milk", 2, "cup"), new("Egg", 3, null)],
                 ["Whisk.", "Cook."],
-                "Updated description", 15, 25);
+                "Updated description", 15, 25, ["Breakfast"]);
 
             var response = await _client.PutAsJsonAsync($"/api/recipes/{id}", request);
 
@@ -40,6 +40,7 @@ public sealed class UpdateRecipeTests(RecipeBookApiFactory factory)
             Assert.Equal(25, after.CookTimeMinutes);
             Assert.Equal([new("Milk", 2, "cup"), new("Egg", 3, null)], after.Ingredients);
             Assert.Equal(["Whisk.", "Cook."], after.Steps);
+            Assert.Equal(["breakfast"], after.Tags);
             Assert.Equal(before.CreatedAt, after.CreatedAt);
             Assert.True(after.UpdatedAt > before.UpdatedAt);
         }
@@ -68,6 +69,7 @@ public sealed class UpdateRecipeTests(RecipeBookApiFactory factory)
             Assert.Null(after.CookTimeMinutes);
             Assert.Empty(after.Ingredients);
             Assert.Empty(after.Steps);
+            Assert.Empty(after.Tags);
         }
         finally
         {
@@ -215,12 +217,13 @@ public sealed class UpdateRecipeTests(RecipeBookApiFactory factory)
         Assert.Equal(before.UpdatedAt, after.UpdatedAt);
         Assert.Equal(before.Ingredients, after.Ingredients);
         Assert.Equal(before.Steps, after.Steps);
+        Assert.Equal(before.Tags, after.Tags);
     }
 
     private async Task<Guid> Create()
     {
         var request = new CreateRecipe.Request(
-            "Recipe to update", 4, [new("Flour", 1, "cup")], ["Mix."], "Original", 10, 20);
+            "Recipe to update", 4, [new("Flour", 1, "cup")], ["Mix."], "Original", 10, 20, ["original"]);
 
         var response = await _client.PostAsJsonAsync("/api/recipes", request);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);

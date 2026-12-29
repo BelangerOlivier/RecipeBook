@@ -27,7 +27,8 @@ public static class CreateRecipe
         [Required, MaxLength(Recipe.MaxSteps)] IReadOnlyList<string> Steps,
         [StringLength(Recipe.DescriptionMaxLength)] string? Description = null,
         [Range(0, Recipe.MaxMinutes)] int? PrepTimeMinutes = null,
-        [Range(0, Recipe.MaxMinutes)] int? CookTimeMinutes = null);
+        [Range(0, Recipe.MaxMinutes)] int? CookTimeMinutes = null,
+        [MaxLength(Recipe.MaxTags)] IReadOnlyList<string>? Tags = null);
 
     public sealed record IngredientInput(
         [Required, StringLength(Ingredient.NameMaxLength)] string Name,
@@ -43,7 +44,8 @@ public static class CreateRecipe
         int? PrepTimeMinutes,
         int? CookTimeMinutes,
         IReadOnlyList<IngredientInput> Ingredients,
-        IReadOnlyList<string> Steps) : ICommand<Guid>;
+        IReadOnlyList<string> Steps,
+        IReadOnlyList<string>? Tags) : ICommand<Guid>;
 
     internal sealed class Endpoint : IEndpoint
     {
@@ -60,7 +62,8 @@ public static class CreateRecipe
                     request.PrepTimeMinutes,
                     request.CookTimeMinutes,
                     request.Ingredients,
-                    request.Steps);
+                    request.Steps,
+                    request.Tags);
 
                 var result = await handler.Handle(command, cancellationToken);
 
@@ -88,6 +91,7 @@ public static class CreateRecipe
 
             recipe.SetIngredients(command.Ingredients.Select(i => Ingredient.Create(i?.Name!, i?.Quantity, i?.Unit)));
             recipe.SetSteps(command.Steps);
+            recipe.SetTags(command.Tags ?? []);
 
             db.Recipes.Add(recipe);
             await db.SaveChangesAsync(cancellationToken);

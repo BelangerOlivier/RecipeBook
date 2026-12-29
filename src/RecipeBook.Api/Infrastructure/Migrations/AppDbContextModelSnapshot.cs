@@ -49,6 +49,10 @@ namespace RecipeBook.Api.Infrastructure.Migrations
                     b.Property<int?>("Servings")
                         .HasColumnType("integer");
 
+                    b.PrimitiveCollection<string[]>("Tags")
+                        .IsRequired()
+                        .HasColumnType("character varying(30)[]");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)

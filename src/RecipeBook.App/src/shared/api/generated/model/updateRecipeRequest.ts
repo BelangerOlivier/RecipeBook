@@ -17,4 +17,6 @@ export interface UpdateRecipeRequest {
   prepTimeMinutes?: number | null
   /** @nullable */
   cookTimeMinutes?: number | null
+  /** @nullable */
+  tags?: string[] | null
 }

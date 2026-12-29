@@ -29,7 +29,8 @@ public static class GetRecipe
         DateTimeOffset CreatedAt,
         DateTimeOffset UpdatedAt,
         IReadOnlyList<Ingredient> Ingredients,
-        IReadOnlyList<string> Steps);
+        IReadOnlyList<string> Steps,
+        IReadOnlyList<string> Tags);
 
     public sealed record Ingredient(string Name, decimal? Quantity, string? Unit);
 
@@ -78,7 +79,8 @@ public static class GetRecipe
                     r.Steps
                         .OrderBy(s => s.Position)
                         .Select(s => s.Instruction)
-                        .ToList()))
+                        .ToList(),
+                    r.Tags.ToList()))
                 .SingleOrDefaultAsync(cancellationToken);
 
             if (recipe is null)

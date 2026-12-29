@@ -10,6 +10,8 @@ public sealed class Recipe : Entity
     public const int MaxMinutes = 7 * 24 * 60;
     public const int MaxIngredients = 100;
     public const int MaxSteps = 100;
+    public const int MaxTags = 10;
+    public const int TagMaxLength = 30;
 
     private readonly List<Ingredient> _ingredients = [];
     private readonly List<RecipeStep> _steps = [];
@@ -90,5 +92,18 @@ public sealed class Recipe : Entity
         {
             _steps.Add(RecipeStep.Create(instruction, position++));
         }
+    }
+
+    public void SetTags(IEnumerable<string> tags)
+    {
+        var items = tags
+            .Select(tag => Guard.RequiredText(tag, TagMaxLength, "Tag").ToLowerInvariant())
+            .Distinct()
+            .ToList();
+        if (items.Count > MaxTags)
+            throw new DomainException($"A recipe can have at most {MaxTags} tags.");
+
+        _tags.Clear();
+        _tags.AddRange(items);
     }
 }

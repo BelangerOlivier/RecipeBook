@@ -17,4 +17,5 @@ export interface ListRecipesSummary {
   /** @nullable */
   cookTimeMinutes: number | null
   createdAt: string
+  tags: string[]
 }

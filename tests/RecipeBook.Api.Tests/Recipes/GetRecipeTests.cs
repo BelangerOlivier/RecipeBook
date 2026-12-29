@@ -29,7 +29,8 @@ public sealed class GetRecipeTests(RecipeBookApiFactory factory)
             ["Brown the beef.", "Layer beef, corn and potatoes.", "Bake."],
             "Family classic",
             30,
-            45);
+            45,
+            [" Dinner ", "quebecois", "DINNER"]);
 
         var created = await _client.PostAsJsonAsync("/api/recipes", request);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
@@ -53,6 +54,7 @@ public sealed class GetRecipeTests(RecipeBookApiFactory factory)
                 request.Ingredients.Select(i => new GetRecipe.Ingredient(i.Name, i.Quantity, i.Unit)),
                 recipe.Ingredients);
             Assert.Equal(request.Steps, recipe.Steps);
+            Assert.Equal(["dinner", "quebecois"], recipe.Tags);
         }
         finally
         {
