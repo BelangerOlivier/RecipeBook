@@ -2,7 +2,7 @@
 
 A small recipe-sharing app for the family: one place to keep everyone's recipes instead of scattered notes, screenshots and cookbooks.
 
-> **Status:** early development. The back end is being built first; only creating, listing, reading, updating and deleting recipes, and tagging them, are implemented so far. The front-end shows the list of recipes.
+> **Status:** early development. The back end is being built first; only creating, listing, reading, updating and deleting recipes, and tagging them, are implemented so far. The front-end shows the list of recipes, under a top menu whose account options (Settings, Logout) do nothing yet.
 
 ## Planned features
 
