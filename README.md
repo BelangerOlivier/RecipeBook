@@ -2,7 +2,7 @@
 
 A small recipe-sharing app for the family: one place to keep everyone's recipes instead of scattered notes, screenshots and cookbooks.
 
-> **Status:** early development. The back end is being built first; only creating, listing, reading, updating and deleting recipes, and tagging them, are implemented so far. The front-end is an empty shell.
+> **Status:** early development. The back end is being built first; only creating, listing, reading, updating and deleting recipes, and tagging them, are implemented so far. The front-end shows the list of recipes.
 
 ## Planned features
 
@@ -78,7 +78,7 @@ pnpm install
 pnpm dev
 ```
 
-It listens on `http://localhost:5173` and forwards `/api` requests to the API on `http://localhost:5105`. No screen calls the API yet.
+It listens on `http://localhost:5173` and forwards `/api` requests to the API on `http://localhost:5105`. The home page lists the recipes, newest first, and loads more as you scroll.
 
 The typed API client is generated from the OpenAPI document. After changing the API, run `pnpm gen:api` with the API running.
 

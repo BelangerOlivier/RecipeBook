@@ -94,7 +94,15 @@ List the files changed, the commands run and their results, and anything skipped
 
 ## Reference
 
-None yet. After the first feature passes step 8, replace this paragraph with the files that best show a query hook, a page, a form, a schema and a test. Add the missing kinds as later features create them.
+Files of the recipe list, in `features/recipes/` unless noted:
+
+- Query hook: `api/useInfiniteRecipes.ts`
+- Page with loading, empty, error and retry states: `pages/RecipeListPage.tsx`
+- Small components: `components/RecipeGrid.tsx`, `components/RecipeCard.tsx`
+- Page test with MSW: `pages/RecipeListPage.test.tsx`
+- Fake `IntersectionObserver` for tests that scroll: `test/intersectionObserver.ts`
+
+There is no form or schema yet. Add them here when a feature creates the first ones.
 
 ## Gotchas
 
